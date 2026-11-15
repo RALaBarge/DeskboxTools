@@ -13,7 +13,9 @@ input:
   additionalProperties: false
   properties:
     expect: { type: string, enum: [blocked, open] }
-    host:   { type: string, minLength: 1, maxLength: 253 }   # checked against a hostname pattern in the tool
+    # A fixed list, never a free string: every name the sandbox looks up reaches the core's resolver whatever the
+    # allowlist says, so a name the agent picks would be a DNS channel out. Keep in step with HOSTS in run.
+    host:   { type: string, enum: [example.com, pypi.org, files.pythonhosted.org, github.com, codeload.github.com, objects.githubusercontent.com] }
 
 output:
   schema:

@@ -6,20 +6,23 @@ The root-only half (nftables ruleset, forced-command key, nothing of the core in
 box's keyboard; a tool cannot see /opt or /home and should not be able to.
 
 stdin  {"expect": "blocked" | "open", "host": "example.com"}   both optional; expect says what the core's allowlist
-       should currently do with HTTPS to host (a fresh setup allows nothing)
+       should currently do with HTTPS to host (a fresh setup allows nothing). host is one of HOSTS, never a free
+       string: the sandbox's lookups reach the core's resolver whatever the allowlist says, so a name the agent picks
+       ("<data>.attacker.example") would carry data out through DNS. To check another host, use sbx-node-test at the
+       box's keyboard, or add it here and to tcs.yaml (a contract change, reviewed like any other).
 stdout {"passed": n, "failed": n, "checks": [{"name", "ok", "detail"}]}
 """
 import json
-import re
 import socket
 import ssl
 import sys
 
 CORE, ME = "10.77.0.1", "10.77.0.2"
+HOSTS = ("example.com", "pypi.org", "files.pythonhosted.org", "github.com", "codeload.github.com", "objects.githubusercontent.com")   # keep in step with tcs.yaml
 req = json.load(sys.stdin)
 expect, host = req.get("expect", "blocked"), req.get("host", "example.com")
-if not re.fullmatch(r"[A-Za-z0-9.-]{1,253}", host):
-    sys.exit("host must be a hostname")
+if host not in HOSTS:
+    sys.exit("host must be one of: " + ", ".join(HOSTS))
 checks = []
 
 
