@@ -10,11 +10,18 @@ else. /deskbox/tool/gate holds "URL TOKEN"; sbx-fetch-gate writes it from Bitwar
 """
 import json
 import sys
+import urllib.error
 import urllib.request
 
 with open("/deskbox/tool/gate", encoding="ascii") as f:
     gate, token = f.read().split()
 req = urllib.request.Request(gate + "/page", data=sys.stdin.buffer.read(),
                              headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
-with urllib.request.urlopen(req, timeout=55) as r:
-    json.dump(json.load(r), sys.stdout)
+try:
+    with urllib.request.urlopen(req, timeout=55) as r:
+        json.dump(json.load(r), sys.stdout)
+except urllib.error.HTTPError as e:
+    # The gate's own answer, as a code the broker maps to a fixed reason (sbx-run forwards 20-29).
+    sys.exit({401: 20, 403: 21, 400: 22}.get(e.code, 23))
+except OSError:        # no route, refused, timed out: the gate itself did not answer
+    sys.exit(24)
