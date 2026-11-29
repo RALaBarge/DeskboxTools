@@ -42,4 +42,4 @@ execution:
   timeout_ms: 780000   # sync.py --check: queue (incl. the previous reset) + reset retry + tool + 15 s + margin
 
 integrity:
-  run_sha256: "22faa28b354368353750b0736a4cc6c3bdf8cc87247c96dc086fe0d74a7a40c2"
+  run_sha256: "5b12aa51ba5458e26a5be3479fbf651dd254118ae5729dc08fdce9385feb4b68"
